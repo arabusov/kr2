@@ -53,14 +53,14 @@ and monospace or lowercase italics for terminals, reformulating the same
 grammar will be in the following manner:
 .2C
 .DS
-\fIP \[->]		i  | c | s | \fC(\fIe \fC)\fI
+\fIP	\[->]	i  | c | s | \fC(\fIe \fC)\fI
 	|	P \fC(\fIEL\s-2\dopt\u\s+2 \fC)\fI
 	|	P \fC[\fIe \fC]\fI
 	|	L \fC. \fIi
 	|	P \fC-> \fIi
 .DE
 .DS
-\fIL\[->]		i  | \fC*\fIe
+\fIL	\[->]	i  | \fC*\fIe
 	|	P \fC[\fIe \fC]\fI
 	|	L \fC. \fIi
 	|	P \fC-> \fIi
@@ -90,7 +90,7 @@ We eliminate left recursion using the algorithm 4.1 from [2], Sec.  4.3, p.
 It seems there is a couple of typos on the p. 177. The line 8 should read
 \*[Q]Grammar \fIG\fR with no cycles or \[*e] production,\*[U] and the line 16
 should read \*[Q]the production \fIA\s-2\di\u\s+2 \[->]\[*d]\s-2\d1\u\s+2\[*g]  |
-\[*d]\s-2\d2\u\s-2\[*g]  | ...  | \[*d]\s-2\dk\u\s+2\[*g].\*[U]
+\[*d]\s-2\d2\u\s+2\[*g]  | ...  | \[*d]\s-2\dk\u\s+2\[*g].\*[U]
 .FE
 First, we order the non-terminals with \fIL\fR being the first and \fIP\fR
 being the second. The \fIL\fR production need to undergo the elimination of
@@ -132,16 +132,28 @@ terminals only.
 .DE
 .DS
 \fIP	\[->]	i  RP | c RP | s RP | \fC(\fIe \fC)\fI RP
-	|	P \fC(\fIEL\s-2\dopt\s+2\u \fC)\fI RP
-	|	P \fC[\fIe \fC]\fI RP
+	|	\fC(\fIEL\s-2\dopt\s+2\u \fC)\fI RP
+	|	\fC[\fIe \fC]\fI RP
 	|	i RL \fC\.\fI i RP | \fC*\fI e RL \fC\. \fIi RP
-	|	P \fC[\fIe \fC]\fI RL \fC\. \fIi RP
-	|	P \fC-> \fIi RL \fC. \fIi RP
+	|	\fC[\fIe \fC]\fI RL \fC\. \fIi RP
+	|	\fC-> \fIi RL \fC. \fIi RP
 	|	\fC(\fIL \fC)\fI RL \fC. \fIi RP
-	|	P \fC-> \fIi RP
-
+	|	\fC-> \fIi RP
+.DE
+.PP
+For testing purposes, we implement the predictive parser with the start symbol
+of the grammar be in the following form:
+.DS
+\fIS \[->] L \fC\'\\n\'\fI | S L\fR
 .DE
 
+.NH
+Implementation
+.LP
+We begin with the scanner. We accept the following symbols as terminals:
+\fC(\fR, \fC)\fR, \fC[\fR, \fC]\fR, \fC-\fR, \fC*\fR, \fC.\fR, \fCi\fR, \fCc\fR,
+\fCs\fR, \fCe\fR, \fCEOF\fR, and \fC\\n\fR. We implement input buffer to be able
+to rewind the input to have multiple paths throughout the parse tree.
 .NH
 Literature
 .LP
