@@ -506,24 +506,28 @@ void match(int tok)
 
 void match_lvalue()
 {
+        int old_sp = sp;
 	if (L1()) {
 		if ('\n' == lookahead) {
 			next();
 			return;
 		}
 	}
+        rw_stack(old_sp);
 	if (L2()) {
 		if ('\n' == lookahead) {
 			next();
 			return;
 		}
 	}
+        rw_stack(old_sp);
 	if (L3()) {
 		if ('\n' == lookahead) {
 			next();
 			return;
 		}
 	}
+        rw_stack(old_sp);
 	if (L4()) {
 		if ('\n' == lookahead) {
 			next();
