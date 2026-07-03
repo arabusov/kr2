@@ -146,7 +146,35 @@ of the grammar be in the following form:
 .DS
 \fIS \[->] L \fC\'\\n\'\fI | S L\fR
 .DE
-
+Now we need to left-factor the grammar. We start with \fIL\fR and \fIRL\fR,
+.DS
+\fIL	\[->]	i RL | \fC*\fIe RL
+	|	P LF 
+	|	\fC(\fIL \fC)\fI RL\fR
+\fILF	\[->]	\fC[\fIe \fC] \fIRL
+	|	\fC-> \fIi RL
+.DE
+and continue with \fIP\fR and \fIRP\fR:
+.DS
+\fIRP	\[->]	\fC(\fI EL\s-2\dopt\s+2\u \fC) \fIRP
+	|	\fC[\fI e \fC] \fIRPF
+	|	\fC-> \fIi RPF
+	|	\[*e]
+\fIRPF	\[->]	RP
+	|	RL \fC\. \fIi RP\fR
+.DE
+We re-use \fIRPF\fR in \fIP\fR:
+.DS
+\fIP	\[->]	i  RPF | c RP | s RP
+	|	\fC(\fI PF
+	|	\fC*\fI e RL \fC\. \fIi RP
+	|	\fC[\fIe \fC]\fI RPF
+	|	\fC-> \fIi RPF
+\fIPF	\[->]	\fIe \fC)\fI RP
+	|	\fIEL\s-2\dopt\s+2\u \fC)\fI RP
+	|	\fIL \fC)\fI RL \fC. \fIi RP
+.DE
+For the start symbol, no left-factoring is needed.
 .NH
 Implementation
 .LP
