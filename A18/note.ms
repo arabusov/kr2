@@ -177,7 +177,7 @@ We re-use \fIRPF\fR in \fIP\fR:
 .DE
 For the start symbol, no left-factoring is needed.
 .PP
-The grammar remains ambiguous
+Even after formally left-factoring the grammar it remains ambiguous.
 .NH
 Implementation
 .LP
