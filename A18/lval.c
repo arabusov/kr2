@@ -65,10 +65,38 @@
  *	| - i RP
  *	| ""
  *	;
- 
+ * 
+ * Now we need to left-factor the grammar:
  *
- * The procedure does not eliminate left recursion involving derivations of two
- * or more steps.
+ * L    : i RL
+ *      | * e RL
+ *      | P LF
+ *      | ( L ) RL
+ *      ;
+ * LF   : [ e ] RL
+ *      | - i RL
+ *      ;
+ * RP   : ( ELo ) RP
+ *      | [ e ] RPF
+ *      | - i RPF
+ *      | ""
+ *      ;
+ * RPF  : RP
+ *      | RL . i RP
+ *      ;
+ * P    : i RPF
+ *      | c RP
+ *      | s RP
+ *      | ( PF
+ *      | * e RL . i RP
+ *      | [ e ] RPF
+ *      | - i RP
+ *      ;
+ * PF   : e ) RP
+ *      | ELo ) RP
+ *      | L ) RL . RP
+ *      ;
+ *
  */
 
 #include <stdio.h>
@@ -212,105 +240,149 @@ int dotiRP()
 	return 0;
 }
 
-/* RP	: ( ELo ) RP
- *	| [ e ] RP
- *	| [ e ] RL . i RP
- *	| - i RL . i RP
- *	| - i RP
- *	| ""
- *	;
+/* RP	
  */
  
 int RL();	/* forward declaration */
 int L();	/* forward declaration */
+int RPF();      /* forward declaration */
 
+/* RP   : ( ELo ) RP
+ *      | [ e ] RPF
+ *      | - i RPF
+ *      | ""
+ *      ;
+ */
 int RP()
 {
 	int old_sp = -1;
+        /* RP : ( ELo ) RP */
+        old_sp = sp;
 	if ('(' == lookahead) {
 		next();
-		/* | ( ELo ) RP */
-		old_sp = sp;
 		if (ELo()) {
-			if (RP())
-				return 1;
+			if (')' == lookahead) {
+                                if (RP()) {
+                                        print_node("RP -> ( ELo ) RP", sp);
+                                        return 1;
+                                }
+                        }
 		}
-		/* despite succ EL, need to rw_stack back if RP fails */
-		rw_stack(old_sp);
-	}
-	/* | [ e ] RP */
+        }
+        rw_stack(old_sp);
+	/* RP : [ e ] RPF */
 	if ('[' == lookahead) {
 		next();
 		if ('e' == lookahead) {
 			next();
 			if (']' == lookahead) {
 				next();
-				if (RP())
+				if (RPF()) {
+                                        print_node("RP -> [ e ] RPF", sp);
 					return 1;
-				if (RL())
-					if (dotiRP())
-						return 1;
-				pop();
-			}
-			pop();
-		}
-		pop();
+                                }
+                                pop();
+                        }
+                        pop();
+                }
+                pop();
 	}
-	/* | - i RP  */
+	/* RP   : - i RPF */
 	if ('-' == lookahead) {
 		next();
 		if ('i' == lookahead) {
-			int old_sp = sp;
 			next();
-			if (RL())
-				if (dotiRP())
-					return 1;
-			rw_stack(old_sp);
-			if (RP())
-				return 1;
+                        if (RPF()) {
+                                print_node("RP -> - i RPF", sp);
+                                return 1;
+                        }
+                        pop();
 		}
 		pop();
 	}
-	/* | "" */
+	/* RP   : "" */
+        /* this matches epsilon: */
 	return 1;
 }
 
-/*
- * P	: i RP
- *	| c RP
- *	| s RP
- *	| ( e ) RP
- *	| i RL . i RP
- *	| ( L ) RL . i RP
- *	| * e RL . i RP
- *	;
+/* RPF  : RP
+ *      | RL . i RP
+ *      ;
  */
-
-int P1()
+int RPF()
 {
-	switch (lookahead) {
-		case 'i':
-		case 'c':
-		case 's':
-			next();
-			return 1;
-		case '(':
-			next();
-			if ('e' == lookahead) {
-				next();
-				if (')' == lookahead) {
-					next();
-					return 1;
-				}
-				pop();
-			}
-			pop();
-			break;
-		default: break;
-	}
-	return 0;
+        int old_sp;
+        if (RP()) {
+                print_node("RPF -> RP", sp);
+                return 1;
+        }
+        old_sp = sp;
+        if (RL()) {
+                if ('.' == lookahead) {
+                        next();
+                        if ('i' == lookahead) {
+                                next();
+                                if (RP()) {
+                                        print_node("RPF -> RL . i RP", sp);
+                                        return 1;
+                                }
+                        }
+                }
+        }
+        rw_stack(old_sp);
+        return 0;
 }
 
+/* PF   : e ) RP
+ *      | ELo ) RP
+ *      | L ) RL . RP
+ *      ;
+ */
+int PF()
+{
+        int old_sp;
+        old_sp = sp;
+        if ('e' == lookahead) {
+                next();
+                if (')' == lookahead) {
+                        next();
+                        if (RP()) {
+                                print_node("PF -> e ) RP", sp);
+                                return 1;
+                        }
+                        pop();
+                }
+                pop();
+        }
+        if (ELo()) {
+                if (')' == lookahead) {
+                        next();
+                        if (RP()) {
+                                print_node("PF -> ELo ) RP", sp);
+                                return 1;
+                        }
+                }
+        }
+        rw_stack(old_sp);
+        if (L()) {
+                if (')' == lookahead) {
+                        next();
+                        if (RL()) {
+                                if ('.' == lookahead) {
+                                        next();
+                                        if (RP()) {
+                                                print_node("PF -> L ) RL . RP", sp);
+                                                return 1;
+                                        }
+                                }
+                        }
+                }
+        }
+        rw_stack(old_sp);
+        return 0;
+}
+ 
+/* helper function to shorten P() */
 int RLdotiRP()
 {
 	int old_sp = sp;
@@ -322,42 +394,50 @@ int RLdotiRP()
 }
 
 /*
- * P	: P1 RP
- *	| i RL . i RP
- *	| ( L ) RL . i RP
- *	| * e RL . i RP
- *	;
+ * P    : i RPF
+ *      | c RP
+ *      | s RP
+ *      | ( PF
+ *      | * e RL . i RP
+ *      | [ e ] RPF
+ *      | - i RP
+ *      ;
  */
 
 int P()
 {
 	int old_sp;
 	old_sp = sp;
-	if (P1()) {
-		if (RP()) {
-			print_node("P -> P1 RP", sp);
+        /* P    : i RPF */
+        if ('i' == lookahead) {
+                next();
+                if (RPF()) {
+			print_node("P -> i RPF", sp);
 			return 1;
 		}
+                pop();
 	}
-	rw_stack(old_sp);
-	if (RLdotiRP()) {
-		printf("P -> RL . i RP", sp);
-		return 1;
+        /* P    : c RP */
+        /* P    : s RP */
+        if ('c' == lookahead || 's' == lookahead) {
+                next();
+                if (RP()) {
+                        print_node("P -> c/s RP", sp);
+                        return 1;
+                }
+                pop();
+        }
+         /* P   : ( PF */
+	if ('(' == lookahead) {
+                next();
+                if (PF()) {
+                        printf("P -> ( PF", sp);
+                        return 1;
+                }
+                pop();
 	}
-	rw_stack(old_sp);
-	if ('(' == lookahead)
-	{
-		next();
-		if (L())
-			if (')' == lookahead)
-				if (RLdotiRP()) {
-					print_node("P -> ( L ) RP", sp);
-					return 1;
-				}
-	}
-	rw_stack(old_sp);
+        /* P    : * e RL . i RP */
 	if ('*' == lookahead) {
-		old_sp = sp;
 		next();
 		if ('e' == lookahead) {
 			next();
@@ -365,19 +445,49 @@ int P()
 				print_node("P -> * e RL . RP", sp);
 				return 1;
 			}
+                        pop();
 		}
-		rw_stack(old_sp);
+                pop();
 	}
+        /* P   : [ e ] RPF */
+        if ('[' == lookahead) {
+                next();
+                if ('e' == lookahead) {
+                        next();
+                        if (']' == lookahead) {
+                                next();
+                                if (RPF()) {
+                                        print_node("P -> [ e ] RPF", sp);
+                                        return 1;
+                                }
+                                pop();
+                        }
+                        pop();
+                }
+                pop();
+        }
+        /* P   : - i RP */
+        if ('-' == lookahead) {
+                next();
+                if ('i' == lookahead) {
+                        next();
+                        if (RP()) {
+                                print_node("P -> - i RP", sp);
+                                return 1;
+                        }
+                        pop();
+                }
+                pop();
+        }
 	return 0;
 }
 
-/*
- * lvalue
- * L	: i RL | P [ e ] RL | P - i RL | * e RL | ( L ) RL
- * RL	: . i RL | ""
- */
+/* lvalue */
 
- /* RL	: . i RL | "" */
+/*
+ * RL	: . i RL
+ *      | ""
+ */
 int RL()
 {
 	if (lookahead == '.') {
@@ -392,11 +502,55 @@ int RL()
 		}
 		pop();
 	}
-	return 1;	/* eat up empty string */
+	return 1;	/* eat up an empty string */
 }
 
- /* L	: i RL | P [ e ] | P - i | * e | ( L ) */
-int L1()
+/*
+ * LF   : [ e ] RL
+ *      | - i RL
+ */
+int LF()
+{
+        /* L   : [ e ] RL*/
+        if ('[' == lookahead) {
+                next();
+                if ('e' == lookahead) {
+                        next();
+                        if (']' == lookahead) {
+                                next();
+                                if (RL()) {
+                                        print_node("LF -> [ e ] RL", sp);
+                                        return 1;
+                                }
+                                pop();
+                        }
+                        pop();
+                }
+                pop();
+        }
+        /* L    : - i RL */
+        if ('-' == lookahead) {
+                next();
+                if ('i' == lookahead) {
+                        next();
+                        if (RL()) {
+                                print_node("LF -> -i RL", sp);
+                                return 1;
+                        }
+                        pop();
+                }
+                pop();
+        }
+        return 0;
+}
+
+/* L    : i RL
+ *      | * e RL
+ *      | P LF
+ *      | ( L ) RL
+ *      ;
+*/
+int L()
 {
 	int old_sp;
 	old_sp = sp;
@@ -409,72 +563,27 @@ int L1()
 		}
 		pop();
         }
-	rw_stack(old_sp);
-	return 0;
-}
-
-int L2()
-{
-	int old_sp;
-	old_sp = sp;
-        /* L -> P [ e ] */
-	if (P()) {
-		if ('[' == lookahead) {
-			next();
-			if ('e' == lookahead) {
-				next();
-				if (']' == lookahead) {
-					next();
-					if (RL()) {
-						print_node("L -> P [ e ]", sp);
-						return 1;
-					}
-				}
-				pop();
-			}
-			pop();
-		}
-		/* L -> P - i RL */
-		if ('-' == lookahead) {
-			next();
-			if ('i' == lookahead) {
-				next();
-				if (RL()) {
-					printf("L -> P - i RL", sp);
-					return 1;
-				}
-			}
-			pop();
-		}
-	}
-	rw_stack(old_sp); /* if P() but rest failed */
-	return 0;
-}
-
-int L3()
-{
-	int old_sp;
-	old_sp = sp;
 	/* * e RL */
 	if ('*' == lookahead) {
 		next();
 		if ('e' == lookahead) {
 			next();
 			if (RL()) {
-				printf("L -> * e RL\n", sp);
+				print_node("L -> * e RL\n", sp);
 				return 1;
 			}
+                        pop();
 		}
 		pop();
 	}
-	rw_stack(old_sp);
-	return 0;
-}
-
-int L4()
-{
-	int old_sp;
-	old_sp = sp;
+        /* P    : P LF */
+        if (P()) {
+                if (LF()) {
+                        print_node("L -> P LF", sp);
+                        return 1;
+                }
+        }
+        rw_stack(old_sp);
 	/* ( L ) RL */
 	if ('(' == lookahead) {
 		next();
@@ -489,8 +598,8 @@ int L4()
 				pop();
 			}
 		}
-		rw_stack(old_sp);
 	}
+	rw_stack(old_sp);
 	return 0;
 }
 
@@ -507,49 +616,16 @@ void match(int tok)
 void match_lvalue()
 {
         int old_sp = sp;
-	if (L1()) {
+	if (L()) {
 		if ('\n' == lookahead) {
 			next();
 			return;
 		}
 	}
         rw_stack(old_sp);
-	if (L2()) {
-		if ('\n' == lookahead) {
-			next();
-			return;
-		}
-	}
-        rw_stack(old_sp);
-	if (L3()) {
-		if ('\n' == lookahead) {
-			next();
-			return;
-		}
-	}
-        rw_stack(old_sp);
-	if (L4()) {
-		if ('\n' == lookahead) {
-			next();
-			return;
-		}
-	}
 	printf("token: %d\n", lookahead);
         print_buffer();
 	error("could not match token");
-}
-
-int L()
-{
-	if (L1())
-		return 1;
-	if (L2())
-		return 1;
-	if (L3())
-		return 1;
-	if (L4())
-		return 1;
-	return 0;
 }
 
 void parse()
