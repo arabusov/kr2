@@ -8,7 +8,7 @@ A parser for the C programming language
 A. Rabusov
 .DT Jun, 26, 2026
 .AB
-This notes provides insites on my parser implementation for the C programming
+This notes provides insides on my parser implementation for the C programming
 language.
 .AE
 .NH
@@ -21,11 +21,11 @@ efficiency or other metrics. A from-scratch implementation suits best for this
 goal.
 .PP
 I follow the grammar description in [1] and parsing techniques from [2].
-We start our exericse with
+We start our exercise with
 .I "primary"
 and
 .I "lvalue"
-nonterminals and substitute the remaining with terminals. I'll repeat the
+non-terminals and substitute the remaining with terminals. I'll repeat the
 grammar here:
 .DS
 \fIprimary:
@@ -48,7 +48,7 @@ grammar here:
 	\0\fC( \fIlvalue \fC)\fR
 .DE
 .PP
-We could shorten this notatin by using capitalized italics for nonterminals
+We could shorten this notation by using capitalized italics for non-terminals
 and monospace or lowercase italics for terminals, reformulating the same
 grammar will be in the following manner:
 .2C
@@ -67,8 +67,8 @@ grammar will be in the following manner:
 	|	\fC(\fIL \fC)\fR
 .DE
 .1C
-where \fIi, c, s, e \fR are essentialy terminals alongside with operators and
-delimeters, \fIlvalue\fR is denoted as \fIL\fR, and \fIprimary\fR is denoted as
+where \fIi, c, s, e \fR are essentially terminals alongside with operators and
+delimiters, \fIlvalue\fR is denoted as \fIL\fR, and \fIprimary\fR is denoted as
 \fIP\fR.
 .PP
 This grammar contains immediate left recursion (rule No. 3 for \fIlvalue\fR
@@ -148,11 +148,12 @@ of the grammar be in the following form:
 .DE
 Now we need to left-factor the grammar. We start with \fIL\fR and \fIRL\fR,
 .DS
-\fIL	\[->]	i RL | \fC*\fIe RL
+\fIL	\[->]	i RL
+	|	\fC*\fIe RL
 	|	P LF 
 	|	\fC(\fIL \fC)\fI RL\fR
-\fILF	\[->]	\fC[\fIe \fC] \fIRL
-	|	\fC-> \fIi RL
+\fIRL	\[->]	\fC. \fIi RL | \[*e]
+\fILF	\[->]	\fC[\fIe \fC] \fIRL | \fC-> \fIi RL
 .DE
 and continue with \fIP\fR and \fIRP\fR:
 .DS
@@ -175,6 +176,8 @@ We re-use \fIRPF\fR in \fIP\fR:
 	|	\fIL \fC)\fI RL \fC. \fIi RP
 .DE
 For the start symbol, no left-factoring is needed.
+.PP
+The grammar remains ambiguous
 .NH
 Implementation
 .LP
