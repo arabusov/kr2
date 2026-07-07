@@ -1,6 +1,7 @@
 nohup.out
 predpar
 lval
+sr
 *.Z
 *.ps
 *.swp
