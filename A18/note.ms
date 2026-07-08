@@ -8,8 +8,8 @@ A parser for the C programming language
 A. Rabusov
 .DT Jun, 26, 2026
 .AB
-This notes provides insides on my parser implementation for the C programming
-language.
+This notes describes my exercises in attempts to implement a parser for the C
+programming language.
 .AE
 .NH
 Grammar
@@ -177,14 +177,39 @@ We re-use \fIRPF\fR in \fIP\fR:
 .DE
 For the start symbol, no left-factoring is needed.
 .PP
-Even after formally left-factoring the grammar it remains ambiguous.
+Even after formally left-factoring the grammar it remains ambiguous. We'll
+implement a parser in C and find some examples of input strings, which shall be
+falsely rejected by the parser.
 .NH
-Implementation
+Predictive parser implementation
 .LP
 We begin with the scanner. We accept the following symbols as terminals:
 \fC(\fR, \fC)\fR, \fC[\fR, \fC]\fR, \fC-\fR, \fC*\fR, \fC.\fR, \fCi\fR, \fCc\fR,
 \fCs\fR, \fCe\fR, \fCEOF\fR, and \fC\\n\fR. We implement input buffer to be able
 to rewind the input to have multiple paths throughout the parse tree.
+.PP
+The implementation falsely rejects the following string: \fCi-i\fR (this string
+shall be accepted, because the first \fCi\fR can be reduced to \fIP\fR according
+to the first rule of the \fIprimary\fR non-terminal, and the resulting form can
+be reduced to \fIL\fR according to the fourth rule of \fIlvalue\fR
+non-terminal). The reason why this sentence is rejected lies in the remaining
+ambiguities in the grammar.
+.NH
+Operator-precedence parsing
+.LP
+Let's try to approach the C grammar from a different angle. What if we could
+succeed by implementing a bottom-up parser? The simplest one in the
+operator-precedence parsing, so let's try to re-formulate the grammar of
+\fIexpression\fR, \fIprimary\fR, and \fIlvalue\fR to make it suitable for the
+operator-precedence parsing technique.
+.PP
+First, we won't implement the \fC(\fI type-name \fC)\fR unary operator for now.
+.NH
+Bottom-up parser implementation
+.LP
+We begin with implementing a shift-reduce parser for the grammar from Example
+4.22 from [2].
+.PP
 .NH
 Literature
 .LP
