@@ -6,7 +6,7 @@ CFLAGS=-g -ggdb
 LDFLAGS=-g -ggdb
 LD=$(CC)
 
-all: predpar lval sr
+all: predpar lval sr opp
 
 predpar: predpar.c
 	$(LD) $(LDFLAGS) -o predpar predpar.c
@@ -14,6 +14,8 @@ lval: lval.c
 	$(LD) $(LDFLAGS) -o lval lval.c
 sr: sr.c
 	$(LD) $(LDFLAGS) -o sr sr.c
+opp: opp.c
+	$(LD) $(LDFLAGS) -o opp opp.c
 doc: $(CNOTE)
 
 $(CNOTE): $(PSNOTE)
