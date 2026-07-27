@@ -43,6 +43,13 @@ enum symb {
 
 #define NSYMB (ESTREAM+1)
 
+int is_term(int x)
+{
+	if ((x >= 0) && (x < NSYMB))
+		return 1;
+	return 0;
+}
+
 void scan(enum symb *tok)
 {
 	int ch;
@@ -124,3 +131,29 @@ enum prec prec_table[NSYMB][NSYMB] = {
 /* ) */	{ PMORE, PMORE, PMORE, PMORE, PMORE, PERRR, PERRR, PMORE, PMORE },
 /* $ */	{ PLESS, PLESS, PLESS, PLESS, PLESS, PLESS, PLESS, PERRR, PERRR }
 };
+
+enum symb top_term()
+{
+	int bp = sp;
+	while (!is_term(stack[bp]))
+		bp--;
+	return stack[bp];
+}
+
+void parse()
+{
+	next();			/* set ip to point to the first symbol of w$ */
+	while (1) {
+		enum symb a = top_term(); /* let a be the topmost terminal symb */
+		enum symb b = tok;
+		if ((ESTREAM == a) && (ESTREAM == b))
+			return;
+		if (less_or_equal(a, b)) {
+			push(b);
+			next();
+		} else if (more_than(a, b)) {
+			do {
+			} while (more_than());
+		} else error("parse error");
+	}
+}
