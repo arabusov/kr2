@@ -140,12 +140,24 @@ enum symb top_term()
 	return stack[bp];
 }
 
+int less_or_equal(enum symb a, enum symb b)
+{
+	enum prec tmp;
+	tmp = prec_table[a][b];
+	return ((PLESS == tmp) || (PEQUL == tmp));
+}
+
+int more_than(enum symb a, enum symb b)
+{
+	return prec_table[a][b] == PMORE;
+}
+
 void parse()
 {
 	next();			/* set ip to point to the first symbol of w$ */
 	while (1) {
 		enum symb a = top_term(); /* let a be the topmost terminal symb */
-		enum symb b = tok;
+		enum symb b = lookahead;
 		if ((ESTREAM == a) && (ESTREAM == b))
 			return;
 		if (less_or_equal(a, b)) {
@@ -153,7 +165,22 @@ void parse()
 			next();
 		} else if (more_than(a, b)) {
 			do {
-			} while (more_than());
+				a = top_term();
+				b = pop();
+			} while (more_than(a, b));
 		} else error("parse error");
 	}
+}
+
+int main()
+{
+	do {
+		sp = 0;
+		stack[sp] = '$';
+		next();
+		if (eof)
+			break;
+		parse();
+	} while (1);
+	return 0;
 }
