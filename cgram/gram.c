@@ -12,14 +12,13 @@ void *my_malloc(size_t sz)
 #include "error.h"
 
 #include <stdio.h>
-void error(const char *str, ...)
+void error(const char *str)
 {
-	va_list args;
-	fprintf(stderr, str, args);
+        fprintf(stderr, "Error: ");
+	fprintf(stderr, str);
+        fprintf(stderr, "\n");
+        exit(EXIT_FAILURE);
 }
-
-#define MAX_N_RULES 10
-#define MAX_N_SYM_PER_RULE 6
 
 #define FIRST_GRAM_SYMB (LAST_TOK + 1)
 /*
@@ -98,7 +97,7 @@ enum gram_sym {
 };
 
 #define START_SYMBOL G_TRANLATION_UNIT
-#define N_G_SYM (G_LAST_GRAM - LAST_TOK)
+#define N_G_SYM (G_LAST_GRAM - FIRST_GRAM_SYMB)
 
 short **rules_table[N_G_SYM];
 
@@ -294,10 +293,14 @@ void init_rules(void)
 	add_rules_for(G_STR_DECLARATOR_L, 2,
 			1, G_STR_DECLARATOR,
 			3, G_STR_DECLARATOR_L, COMMA, G_STR_DECLARATOR);
-	add_rules_for(G_STR_DECLARATOR,
+	add_rules_for(G_STR_DECLARATOR, 3,
 			1, G_DECLARATOR,
 			2, COL, G_C_E,
 			3, G_DECLARATOR, COL, G_C_E);
+        add_rules_for(G_ENUM_SPEC, 3,
+                        4, ENUM, LBR, G_ENUM_L, RBR,
+                        5, ENUM, IDENTIFIER, LBR, G_ENUM_L, RBR,
+                        2, ENUM, IDENTIFIER);
 	add_rules_for(G_ENUM_L, 2,
 			1, G_ENUM,
 			3, G_ENUM_L, COMMA, G_ENUM);
@@ -343,11 +346,110 @@ void init_rules(void)
 	add_rules_for(G_TYPE_NAME, 2,
 			1, G_SPEC_QUAL_L,
 			2, G_SPEC_QUAL_L, G_ABSTRACT_DECLARATOR);
+        add_rules_for(G_ABSTRACT_DECLARATOR, 3,
+                        1, G_PTR,
+                        1, G_DIRECT_ABSTRACT_DECLARATOR,
+                        2, G_PTR, G_DIRECT_ABSTRACT_DECLARATOR);
+        add_rules_for(G_DIRECT_ABSTRACT_DECLARATOR, 9,
+                        3, LPAR, G_ABSTRACT_DECLARATOR, RPAR,
+                        2, LSQ, RSQ,
+                        3, LSQ, G_C_E, RSQ,
+                        3, G_DIRECT_ABSTRACT_DECLARATOR, LSQ, RSQ,
+                        4, G_DIRECT_ABSTRACT_DECLARATOR, G_C_E, LSQ, RSQ,
+                        2, LPAR, RPAR,
+                        3, LPAR, G_PAR_TYPE_L, RPAR,
+                        3, G_DIRECT_ABSTRACT_DECLARATOR, LPAR, RPAR,
+                        4, G_DIRECT_ABSTRACT_DECLARATOR, LPAR, G_PAR_TYPE_L, RPAR);
+        add_rules_for(G_INITIALIZER, 3,
+                        1, G_ASGN_E,
+                        3, LBR, G_INITIALIZER_L, RBR,
+                        4, LBR, G_INITIALIZER_L, COMMA, RBR);
+        add_rules_for(G_INITIALIZER_L, 2,
+                        1, G_INITIALIZER,
+                        3, G_INITIALIZER_L, COMMA, G_INITIALIZER);
+        add_rules_for(G_STATEMENT, 6,
+                        1, G_LAB_STATEMENT,
+                        1, G_COMPOUND_STATEMENT,
+                        1, G_E_STATEMENT,
+                        1, G_SELECTION_STATEMENT,
+                        1, G_ITER_STATEMENT,
+                        1, G_JMP_STATEMENT);
+        add_rules_for(G_LAB_STATEMENT, 3,
+                        3, IDENTIFIER, COL, G_STATEMENT,
+                        4, CASE, G_C_E, COL, G_STATEMENT,
+                        3, DEFAULT, COL, G_STATEMENT);
+        add_rules_for(G_COMPOUND_STATEMENT, 4,
+                        2, LBR, RBR,
+                        3, LBR, G_STATEMENT_L, RBR,
+                        3, LBR, G_DECLARATION_L, RBR,
+                        4, LBR, G_DECLARATION_L, G_STATEMENT_L, RBR);
+        add_rules_for(G_DECLARATION_L, 2,
+                        1, G_DECLARATION,
+                        2, G_DECLARATION_L, G_DECLARATION);
+        add_rules_for(G_STATEMENT_L, 2,
+                        1, G_STATEMENT,
+                        2, G_STATEMENT_L, G_STATEMENT);
+        add_rules_for(G_E_STATEMENT, 2,
+                        1, SC,
+                        2, G_E, SC);
+        add_rules_for(G_SELECTION_STATEMENT, 3,
+                        5, IF, LPAR, G_E, RPAR, G_STATEMENT,
+                        7, IF, LPAR, G_E, RPAR, G_STATEMENT, ELSE, G_STATEMENT,
+                        5, SWITCH, LPAR, G_E, RPAR, G_STATEMENT);
+        add_rules_for(G_ITER_STATEMENT, 4,
+                        5, WHILE, LPAR, G_E, RPAR, G_STATEMENT,
+                        7, DO, G_STATEMENT, WHILE, LPAR, G_E, RPAR, SC,
+                        6, FOR, LPAR, G_E_STATEMENT, G_E_STATEMENT, RPAR, G_STATEMENT,
+                        7, FOR, LPAR, G_E_STATEMENT, G_E_STATEMENT, G_E, RPAR, G_STATEMENT);
+        add_rules_for(G_JMP_STATEMENT, 5,
+                        3, GOTO, IDENTIFIER, SC,
+                        2, CONTINUE, SC,
+                        2, BREAK, SC,
+                        2, RETURN, SC,
+                        3, RETURN, G_E, SC);
+        add_rules_for(G_TRANSL_UNIT, 2,
+                        1, G_EXTERNAL_DECLARATION,
+                        2, G_TRANSL_UNIT, G_EXTERNAL_DECLARATION);
+        add_rules_for(G_EXTERNAL_DECLARATION, 2,
+                        1, G_FUNC_DEFINITION,
+                        1, G_DECLARATION);
+        add_rules_for(G_FUNC_DEFINITION, 1,
+                        4, G_DECLARATION_SPEC, G_DECLARATOR, G_DECLARATION_L, G_COMPOUND_STATEMENT);
+}
+
+void test_table(void)
+{
+        int i;
+        for (i = 0; i < N_G_SYM; i++) {
+                int j = 0;
+                short **rules = rules_table[i];
+                printf("rule %d\t: ", i);
+                if (NULL == rules) {
+                        fprintf(stderr, "rule %d is undefined\n", i);
+                        error("Abort.");
+                }
+                while (NULL != rules[j]) {
+                        int k = 0;
+                        while (NULL_TOK != rules[j][k]) {
+                                if (rules[j][k] < 0) {
+                                        fprintf(stderr, "negative sym %d in rule %d for g_sym %d\n",
+                                                        k, j, i);
+                                        error("Abort.");
+                                }
+                                printf("%d ", rules[j][k]);
+                                k++;
+                        }
+                        printf("\n\t| ");
+                        j++;
+                }
+        }
 }
 
 int main(void)
 {
 	init_rules();
 	printf("Total allocated: %zu\n", allocated);
+        printf("# syms = %d\n", N_G_SYM);
+        test_table();
 	return 0;
 }
