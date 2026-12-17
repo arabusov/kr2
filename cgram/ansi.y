@@ -284,7 +284,6 @@ type_qualifier_list
 	| type_qualifier_list type_qualifier
 	;
 
-
 parameter_type_list
 	: parameter_list
 	| parameter_list ',' ELLIPSIS
