@@ -98,7 +98,7 @@ enum gram_sym {
 	G_LAST_GRAM
 };
 
-#define START_SYMBOL G_TRANLATION_UNIT
+#define START_SYMBOL G_TRANSL_UNIT 
 #define N_G_SYM (G_LAST_GRAM - FIRST_GRAM_SYMB)
 
 short **rules_table[N_G_SYM];
@@ -211,7 +211,7 @@ void init_rules(void)
 			3, G_XOR_E, XOR, G_AND_E);
 	add_rules_for(G_OR_E, 2,
 			1, G_XOR_E,
-			3, G_XOR_E, PIPE, G_XOR_E);
+			3, G_OR_E, PIPE, G_XOR_E);
 	add_rules_for(G_LAND_E, 2,
 			1, G_OR_E,
 			3, G_LAND_E, AND_OP, G_OR_E);
@@ -237,7 +237,7 @@ void init_rules(void)
 			1, XOR_ASSIGN,
 			1, OR_ASSIGN);
 	add_rules_for(G_E, 2,
-			1, G_ASGN_OP,
+			1, G_ASGN_E,
 			3, G_E, COMMA, G_ASGN_E);
 	add_rules_for(G_C_E, 1,
 			1, G_COND_E);
@@ -358,7 +358,7 @@ void init_rules(void)
                         2, LSQ, RSQ,
                         3, LSQ, G_C_E, RSQ,
                         3, G_DIRECT_ABSTRACT_DECLARATOR, LSQ, RSQ,
-                        4, G_DIRECT_ABSTRACT_DECLARATOR, G_C_E, LSQ, RSQ,
+                        4, G_DIRECT_ABSTRACT_DECLARATOR, LSQ, G_C_E, RSQ,
                         2, LPAR, RPAR,
                         3, LPAR, G_PAR_TYPE_L, RPAR,
                         3, G_DIRECT_ABSTRACT_DECLARATOR, LPAR, RPAR,
@@ -416,8 +416,11 @@ void init_rules(void)
         add_rules_for(G_EXTERNAL_DECLARATION, 2,
                         1, G_FUNC_DEFINITION,
                         1, G_DECLARATION);
-        add_rules_for(G_FUNC_DEFINITION, 1,
-                        4, G_DECLARATION_SPEC, G_DECLARATOR, G_DECLARATION_L, G_COMPOUND_STATEMENT);
+        add_rules_for(G_FUNC_DEFINITION, 4,
+                        4, G_DECLARATION_SPEC, G_DECLARATOR, G_DECLARATION_L, G_COMPOUND_STATEMENT,
+			3, G_DECLARATION_SPEC, G_DECLARATOR, G_COMPOUND_STATEMENT,
+			3, G_DECLARATOR, G_DECLARATION_L, G_COMPOUND_STATEMENT,
+			2, G_DECLARATOR, G_COMPOUND_STATEMENT);
 }
 
 void sym2text(char **txt, short sym)
@@ -431,26 +434,26 @@ void sym2text(char **txt, short sym)
 		case PTR_OP: *txt = "PTR_OP"; break;
 		case INC_OP: *txt = "INC_OP"; break;
 		case DEC_OP: *txt = "DEC_OP"; break;
-		case LEFT_OP: *txt = "<<"; break;
-		case RIGHT_OP: *txt = ">>"; break;
-		case LE_OP: *txt = "<="; break;
-		case GE_OP: *txt = ">="; break;
-		case EQ_OP: *txt = "=="; break;
-		case NE_OP: *txt = "!="; break;
+		case LEFT_OP: *txt = "LEFT_OP"; break;
+		case RIGHT_OP: *txt = "RIGHT_OP"; break;
+		case LE_OP: *txt = "LE_OP"; break;
+		case GE_OP: *txt = "GE_OP"; break;
+		case EQ_OP: *txt = "EQ_OP"; break;
+		case NE_OP: *txt = "NE_OP"; break;
 			  
-		case AND_OP: *txt = "&&"; break;
-		case OR_OP: *txt = "||"; break;
+		case AND_OP: *txt = "AND_OP"; break;
+		case OR_OP: *txt = "OR_OP"; break;
 			  
-		case MUL_ASSIGN: *txt = "*="; break;
-		case DIV_ASSIGN: *txt = "/="; break;
-		case MOD_ASSIGN: *txt = "%="; break;
-		case ADD_ASSIGN: *txt = "+="; break;
-		case SUB_ASSIGN: *txt = "-="; break;
-		case LEFT_ASSIGN: *txt = "<<="; break;
-		case RIGHT_ASSIGN: *txt = ">>="; break;
-		case AND_ASSIGN: *txt = "&="; break;
-		case XOR_ASSIGN: *txt = "^="; break;
-		case OR_ASSIGN: *txt = "|="; break;
+		case MUL_ASSIGN: *txt = "MUL_ASSIGN"; break;
+		case DIV_ASSIGN: *txt = "DIV_ASSIGN"; break;
+		case MOD_ASSIGN: *txt = "MOD_ASSIGN"; break;
+		case ADD_ASSIGN: *txt = "ADD_ASSIGN"; break;
+		case SUB_ASSIGN: *txt = "SUB_ASSIGN"; break;
+		case LEFT_ASSIGN: *txt = "LEFT_ASSIGN"; break;
+		case RIGHT_ASSIGN: *txt = "RIGHT_ASSIGN"; break;
+		case AND_ASSIGN: *txt = "AND_ASSIGN"; break;
+		case XOR_ASSIGN: *txt = "XOR_ASSIGN"; break;
+		case OR_ASSIGN: *txt = "OR_ASSIGN"; break;
 
 		case TYPE_NAME: *txt = "TYPE_NAME"; break;
 
@@ -476,7 +479,7 @@ void sym2text(char **txt, short sym)
 		case STRUCT: *txt = "STRUCT"; break;
 		case UNION: *txt = "UNION"; break;
 		case ENUM: *txt = "ENUM"; break;
-		case ELLIPSIS: *txt = "..."; break;
+		case ELLIPSIS: *txt = "ELLIPSIS"; break;
 			     
 		case CASE: *txt = "CASE"; break;
 		case DEFAULT: *txt = "DEFAULT"; break;
@@ -492,35 +495,35 @@ void sym2text(char **txt, short sym)
 		case BREAK: *txt = "BREAK"; break;
 		case RETURN: *txt = "RETURN"; break;
 			   
-		case LPAR: *txt = "("; break;
-		case RPAR: *txt = ")"; break;
+		case LPAR: *txt = "'('"; break;
+		case RPAR: *txt = "')'"; break;
 			 
-		case LSQ: *txt = "["; break;
-		case RSQ: *txt = "]"; break;
+		case LSQ: *txt = "'['"; break;
+		case RSQ: *txt = "']'"; break;
 			
-		case LBR: *txt = "{"; break;
-		case RBR: *txt = "}"; break;
+		case LBR: *txt = "'{'"; break;
+		case RBR: *txt = "'}'"; break;
 			
-		case DOT: *txt = "."; break;
-		case COMMA: *txt = ","; break;
-		case SC: *txt = ";"; break;
+		case DOT: *txt = "'.'"; break;
+		case COMMA: *txt = "','"; break;
+		case SC: *txt = "';'"; break;
 		
-		case AMP: *txt = "&"; break;
-		case AST: *txt = "*"; break;
-		case PLUS: *txt = "+"; break;
-		case MINUS: *txt = "-"; break;
-		case TILDE: *txt = "~"; break;
-		case EM: *txt = "!"; break;
-		case QM: *txt = "'"; break;
-		case COL: *txt = ":"; break;
-		case EQS: *txt = "="; break;
+		case AMP: *txt = "'&'"; break;
+		case AST: *txt = "'*'"; break;
+		case PLUS: *txt = "'+'"; break;
+		case MINUS: *txt = "'-'"; break;
+		case TILDE: *txt = "'~'"; break;
+		case EM: *txt = "'!'"; break;
+		case QM: *txt = "'?'"; break;
+		case COL: *txt = "':'"; break;
+		case EQS: *txt = "'='"; break;
 			
-		case SLASH: *txt = "/"; break;
-		case PERCENT: *txt = "%"; break;
-		case LESS: *txt = "<"; break;
-		case MORE: *txt = ">"; break;
-		case XOR: *txt = "^"; break;
-		case PIPE: *txt = "|"; break;
+		case SLASH: *txt = "'/'"; break;
+		case PERCENT: *txt = "'%'"; break;
+		case LESS: *txt = "'<'"; break;
+		case MORE: *txt = "'>'"; break;
+		case XOR: *txt = "'^'"; break;
+		case PIPE: *txt = "'|'"; break;
 			 
 		case G_PRIMARY_E: *txt = "primary_expression"; break;
 		case G_POSTFIX_E: *txt = "postfix_expression"; break;
@@ -593,12 +596,15 @@ void sym2text(char **txt, short sym)
 void test_table(void)
 {
         int i;
-	char **sym_name;
+	char *sym_name;
+
+	sym2text(&sym_name, START_SYMBOL);
+	printf("\n%%start %s\n%%%%\n\n", sym_name);
         for (i = 0; i < N_G_SYM; i++) {
                 int j = 0;
                 short **rules = rules_table[i];
-		sym2text(sym_name, i + FIRST_GRAM_SYMB);
-		if (NULL == *sym_name) {
+		sym2text(&sym_name, i + FIRST_GRAM_SYMB);
+		if (NULL == sym_name) {
 			fprintf(stderr, "Unknown symb for %d\n", i);
 			error("Abort.");
 		}
@@ -606,7 +612,7 @@ void test_table(void)
                         fprintf(stderr, "rule %d is undefined\n", i);
                         error("Abort.");
                 }
-                printf("%s\n\t: ", *sym_name);
+                printf("%s\n\t:", sym_name);
                 while (NULL != rules[j]) {
                         int k = 0;
                         while (NULL_TOK != rules[j][k]) {
@@ -615,21 +621,22 @@ void test_table(void)
                                                         k, j, i);
                                         error("Abort.");
                                 }
-				sym2text(sym_name, rules[j][k]);
-				if (NULL == *sym_name) {
+				sym2text(&sym_name, rules[j][k]);
+				if (NULL == sym_name) {
 					fprintf(stderr, "Unknown symb for %d\n", rules[j][k]);
 					error("Abort.");
 				}
-                                printf("%s ", *sym_name);
+                                printf(" %s", sym_name);
                                 k++;
                         }
                         j++;
                         if (NULL != rules[j])
-				printf("\n\t| ");
+				printf("\n\t|");
 			else
-				printf("\n\t;\n");
+				printf("\n\t;\n\n");
                 }
         }
+	printf("%%%%\n");
 }
 
 int main(void)
