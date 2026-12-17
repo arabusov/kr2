@@ -21,8 +21,25 @@ void error(const char *str)
         exit(EXIT_FAILURE);
 }
 
+/*
+ * The table of rules.
+ *
+ * It is actually a tensor of rank 3.
+ * The first rank (rules[g_symb]) gets you to the grammar symbol rules.
+ * The list of rules is NULL-terminated.
+ * Each rule is a list of symbols (can be both grammar and terminals).
+ * This list is terminated with the special NULL_TOK token.
+ *
+ * Use short (or maybe int8_t later?) to save memory.
+ */
 short **rules_table[N_G_SYM];
 
+/*
+ * Create a single rule (for a grammar symbol).
+ *
+ * The rule is a list of symbols (both grammar and terminals), terminated with
+ * the special token for termination (NULL_TOK).
+ */
 short *create_rule (int n, va_list args)
 {
 	short *rule;
@@ -41,6 +58,20 @@ short *create_rule (int n, va_list args)
 	return rule;
 }
 
+/*
+ * Add rules to the table of rules for one grammar symbol (g_sym).
+ *
+ * Variadic arguments are controlled by the second argument (n_rules).  The
+ * function expects n_rules rules after this argument. Each rule begins with the
+ * number of symbols in each rule, followed by the symbols. For example, the
+ * following code:
+ * add_rules_for(G_DECLARATION, 2,
+ *				2, G_DECLARATION_SPEC, SC,
+ *				3, G_DECLARATION_SPEC, G_INIT_DECLARATOR_L, SC);
+ * will create two rules for the G_DECLARATION grammar symbol: the first rule of
+ * two symbols G_DECLARATION_SPEC and a semicolon, and the second rule of three
+ * symbols G_DECLARATION_SPEC, G_INIT_DECLARATOR_L, and a semicolon.
+ */
 void add_rules_for(short g_sym, int n_rules, ...)
 {
 	va_list args;
@@ -64,6 +95,12 @@ void add_rules_for(short g_sym, int n_rules, ...)
 	rules_table[g_sym - FIRST_GRAM_SYMB] = rules;
 }
 
+/*
+ * Initialize rules
+ *
+ * It fill the table with the ANSI C grammar, see test/shared/ansi.y for
+ * reference.
+ */
 void init_rules(void)
 {
 	add_rules_for(G_PRIMARY_E, 4,
