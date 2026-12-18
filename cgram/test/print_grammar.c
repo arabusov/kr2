@@ -185,26 +185,22 @@ void print_grammar(void)
                 short **rules = rules_table[i];
 		sym2text(&sym_name, i + FIRST_GRAM_SYMB);
 		if (NULL == sym_name) {
-			fprintf(stderr, "Unknown symb for %d\n", i);
-			error("Abort.");
+			error("Unknown symb for %d\n", i);
 		}
                 if (NULL == rules) {
-                        fprintf(stderr, "rule %d is undefined\n", i);
-                        error("Abort.");
+                        error("rule %d is undefined\n", i);
                 }
                 printf("%s\n\t:", sym_name);
                 while (NULL != rules[j]) {
                         int k = 0;
                         while (NULL_TOK != rules[j][k]) {
                                 if (rules[j][k] < 0) {
-                                        fprintf(stderr, "negative sym %d in rule %d for g_sym %d\n",
+                                        error("negative sym %d in rule %d for g_sym %d\n",
                                                         k, j, i);
-                                        error("Abort.");
                                 }
 				sym2text(&sym_name, rules[j][k]);
 				if (NULL == sym_name) {
-					fprintf(stderr, "Unknown symb for %d\n", rules[j][k]);
-					error("Abort.");
+					error("Unknown symb for %d\n", rules[j][k]);
 				}
                                 printf(" %s", sym_name);
                                 k++;

@@ -1,6 +1,6 @@
 #ifndef ERROR_H
 #define ERROR_H
 
-extern void error(const char *);
+extern void error(const char *, ...);
 
 #endif /* ERROR_H */

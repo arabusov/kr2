@@ -13,10 +13,12 @@ void *my_malloc(size_t sz)
 }
 
 
-void error(const char *str)
+void error(const char *str, ...)
 {
+        va_list args;
         fprintf(stderr, "Error: ");
-	fprintf(stderr, str);
+        va_start(args, str);
+	vfprintf(stderr, str, args);
         fprintf(stderr, "\n");
         exit(EXIT_FAILURE);
 }
@@ -40,23 +42,18 @@ short **rules_table[N_G_SYM];
  * The rule is a list of symbols (both grammar and terminals), terminated with
  * the special token for termination (NULL_TOK).
  */
-short *create_rule (int n, va_list args)
-{
-	short *rule;
-	int i = 0;
-
-	rule = my_malloc(sizeof(short)*(n+1));
-	if (NULL == rule)
-		error("Out of memory");
-
-	while (i < n) {
-		rule[i] = va_arg(args, int);
-		i++;
-	}
-
-	rule[n] = NULL_TOK;
-	return rule;
-}
+#define create_rule(rule, n, args) \
+do { \
+	int j = 0; \
+	rule = my_malloc(sizeof(short)*(n+1)); \
+	if (NULL == rule) \
+		error("Out of memory"); \
+	while (j < n) { \
+		rule[j] = va_arg(args, int); \
+		j++; \
+	} \
+	rule[n] = NULL_TOK; \
+} while (0);
 
 /*
  * Add rules to the table of rules for one grammar symbol (g_sym).
@@ -86,8 +83,10 @@ void add_rules_for(short g_sym, int n_rules, ...)
 
 	va_start(args, n_rules);
 	while (n_rules--) {
+                short *rule;
 		n = va_arg(args, int);
-		rules[i] = create_rule(n, args);
+		create_rule(rule, n, args);
+                rules[i] = rule;
 		i++;
 	}
 	va_end(args);
