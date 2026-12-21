@@ -13,6 +13,11 @@ io.o: io.c bool.h error.h io.h
 scan.o: scan.c bool.h scan.h io.h types.h lims.h table.h
 table.o: table.c alloc.h bool.h error.h table.h
 
+.PHONY: test
+test:
+	make -C tests
+	make -C tests clean
+
 .PHONY: clean
 clean:
 	rm -f $(OBJ)

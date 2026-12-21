@@ -46,7 +46,7 @@ union iconst_val
 	tulong ul;
 };
 
-enum iconst_type { CH_CONST, UCH_CONST,
+enum iconst_type { NOT_CONST=0, CH_CONST, UCH_CONST,
 	INT_CONST, UINT_CONST, LONG_CONST, ULONG_CONST };
 
 struct iconst

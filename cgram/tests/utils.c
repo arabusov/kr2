@@ -1,9 +1,9 @@
 #include <stdio.h>
 #include "tok.h"
-#include "error.h"
 #include "gram.h"
+#include "utils.h"
 
-void sym2text(char **txt, short sym)
+extern void sym2text(char **txt, short sym)
 {
 	switch (sym) {
 		case NULL_TOK: *txt = "NULL_TOK"; break;
@@ -173,51 +173,46 @@ void sym2text(char **txt, short sym)
 	}
 }
 
-void print_grammar(void)
-{
-        int i;
-	char *sym_name;
+#define TT_FMT "token %10s:"
 
-	sym2text(&sym_name, START_SYMBOL);
-	printf("\n%%start %s\n%%%%\n\n", sym_name);
-        for (i = 0; i < N_G_SYM; i++) {
-                int j = 0;
-                short **rules = rules_table[i];
-		sym2text(&sym_name, i + FIRST_GRAM_SYMB);
-		if (NULL == sym_name) {
-			error("Unknown symb for %d\n", i);
+extern void print_token(struct token *tok)
+{
+	char *txt;
+	sym2text(&txt, tok->type);
+	printf(TT_FMT, txt);
+	switch (tok->type) {
+	case IDENT_TOK:
+		printf(" %32s", tok->val.ident);
+		break;
+	case CONST_TOK:
+		switch (tok->val.iconst.type) {
+		case ULONG_CONST: printf(" %31" TARGlu "h",
+		  (tulong) tok->val.iconst.val.ul);
+				  break;
+		case LONG_CONST: printf(" %32" TARGld,
+			       (tlong) tok->val.iconst.val.l);
+						  break;
+		case UINT_CONST: printf(" %31" TARGu "h",
+	       (tuint) tok->val.iconst.val.u);
+						  break;
+		case INT_CONST: printf(" %32" TARGd,
+		       (tint) tok->val.iconst.val.i);
+						  break;
+		case CH_CONST:
+			printf(" '%32c'\n", tok->val.iconst.val.c);
+			break;
+		default: printf(" unknown const type");
+					 break;
 		}
-                if (NULL == rules) {
-                        error("rule %d is undefined\n", i);
-                }
-                printf("%s\n\t:", sym_name);
-                while (NULL != rules[j]) {
-                        int k = 0;
-                        while (NULL_TOK != rules[j][k]) {
-                                if (rules[j][k] < 0) {
-                                        error("negative sym %d in rule %d for g_sym %d\n",
-                                                        k, j, i);
-                                }
-				sym2text(&sym_name, rules[j][k]);
-				if (NULL == sym_name) {
-					error("Unknown symb for %d\n", rules[j][k]);
-				}
-                                printf(" %s", sym_name);
-                                k++;
-                        }
-                        j++;
-                        if (NULL != rules[j])
-				printf("\n\t|");
-			else
-				printf("\n\t;\n\n");
-                }
-        }
-	printf("%%%%\n");
-}
-
-int main(void)
-{
-	init_rules();
-        print_grammar();
-	return 0;
+		break;
+	case STRLIT_TOK:
+		printf(" '%32s'", tok->val.strlit);
+		break;
+	case EOF_TOK:
+		break;
+	default:
+		/*fprintf(stderr, "print_token: Internal error: %d\n", tok->type);*/
+		break;
+	}
+	printf("\n");
 }

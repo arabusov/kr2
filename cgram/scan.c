@@ -11,6 +11,12 @@
 #include "scan.h"
 #include "error.h"
 
+#ifdef TESTS /* set to extern if run unit tests */
+#define STRG_C extern
+#else
+#define STRG_C static
+#endif	/* TESTS */
+
 #ifndef isblank /* ISO C99 defines isblank */
 static int isblank(int c)
 {
@@ -36,7 +42,7 @@ static enum tok keyw(char *s, size_t sz, const char *cmp, const size_t ksz,
 
 #define DM(x) (x), (sizeof(x)-1)
 
-static enum tok scan_keyw(char *s, size_t sz)
+STRG_C enum tok scan_keyw(char *s, size_t sz)
 {
 	if (sz <= 1)
 		return NULL_TOK;
@@ -70,7 +76,7 @@ static enum tok scan_keyw(char *s, size_t sz)
 	case 'd':
 		switch (s[1]) {
 		case 'e':
-			return keyw(s, sz, DM("default"), CONST);
+			return keyw(s, sz, DM("default"), DEFAULT);
 		case 'o':
 			switch (s[2]) {
 			case '\0':
@@ -444,7 +450,7 @@ static enum base det_base(char *src, size_t src_size)
 	return DEC;
 }
 
-static bool scan_iconst(char *src, size_t src_size, struct iconst *cn)
+STRG_C bool scan_iconst(char *src, size_t src_size, struct iconst *cn)
 {
 	enum base cbase;
 	cbase = det_base(src, src_size);
@@ -532,7 +538,7 @@ static bool scan_cconst_nq(char *src, size_t sz, struct iconst *cn)
 	return esc(src, sz, cn);
 }
 
-static bool scan_cconst(char *src, size_t sz, struct iconst *cn)
+STRG_C bool scan_cconst(char *src, size_t sz, struct iconst *cn)
 {
 	if (sz < 3)
 		return FALSE;
@@ -623,6 +629,8 @@ static bool expect_operator(enum tok *t)
 	case ')': *t = RPAR; return TRUE;
 	case '*': *t = AST; return TRUE;
 	case ',': *t = COMMA; return TRUE;
+	case ';': *t = SC; return TRUE;
+	case ':': *t = COL; return TRUE;
 	case '?': *t = QM; return TRUE;
 	case '+':
 		EXP_NEXT('=', ADD_ASSIGN);
@@ -833,7 +841,7 @@ static bool expect_sconst(struct token *t)
 		}
 		buf[sz++] = ch;
 	} while ('"' != ch);
-	t->type = CONST;
+	t->type = STRLIT_TOK;
 	t->val.strlit = add_strlit(buf, sz);
 	return TRUE;
 }
