@@ -1,27 +1,10 @@
 #include <stdarg.h> /* for variadics */
 #include <stdlib.h> /* malloc */
 #include <stdio.h> /* fprintf for error */
+#include "alloc.h"
 #include "error.h"
 #include "tok.h"
 #include "gram.h"
-
-size_t allocated;
-void *my_malloc(size_t sz)
-{
-	allocated += sz;
-	return(malloc(sz));
-}
-
-
-void error(const char *str, ...)
-{
-        va_list args;
-        fprintf(stderr, "Error: ");
-        va_start(args, str);
-	vfprintf(stderr, str, args);
-        fprintf(stderr, "\n");
-        exit(EXIT_FAILURE);
-}
 
 /*
  * The table of rules.
@@ -124,8 +107,8 @@ void init_rules(void)
 			2, INC_OP, G_UNARY_E,
 			2, DEC_OP, G_UNARY_E,
 			2, G_UNARY_OP, G_CAST_E,
-			2, SIZEOF_TOK, G_UNARY_E,
-			4, SIZEOF_TOK, LPAR, G_TYPE_NAME, RPAR);
+			2, SIZEOF, G_UNARY_E,
+			4, SIZEOF, LPAR, G_TYPE_NAME, RPAR);
 	add_rules_for(G_UNARY_OP, 6,
 			1, AMP,
 			1, AST,

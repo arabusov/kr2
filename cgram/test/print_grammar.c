@@ -10,7 +10,7 @@ void sym2text(char **txt, short sym)
 		case IDENT_TOK: *txt = "IDENTIFIER"; break;
 		case CONST_TOK: *txt = "CONSTANT"; break;
 		case STRLIT_TOK: *txt = "STRING_LITERAL"; break;
-		case SIZEOF_TOK: *txt = "SIZEOF"; break;
+		case SIZEOF: *txt = "SIZEOF"; break;
 		case PTR_OP: *txt = "PTR_OP"; break;
 		case INC_OP: *txt = "INC_OP"; break;
 		case DEC_OP: *txt = "DEC_OP"; break;

@@ -1,0 +1,35 @@
+This is the ANSI C front-end. It includes the following stages:
+lexer, parse, semantics analysis, and generation of intermediate representation.
+
+.i -> lexer -> parser -> semantics -> IR
+      ^  tdefs  |
+      |---------+
+
+Target machine dependency is set in types.h and lims.h
+
+Lexer.
+    tok.h
+    scan.h
+    scan.c
+
+Parser.
+    gram.h
+    gram.c
+
+Symbol and type tables:
+    table.c
+
+Input-output.
+    io.h
+    io.c
+
+Memory allocation.
+    alloc.h
+    alloc.c
+
+Error handling.
+    error.h
+    error.c
+
+Boolean pseudo-type.
+    bool.h
