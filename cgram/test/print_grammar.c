@@ -7,10 +7,10 @@ void sym2text(char **txt, short sym)
 {
 	switch (sym) {
 		case NULL_TOK: *txt = "NULL_TOK"; break;
-		case IDENTIFIER: *txt = "IDENTIFIER"; break;
-		case CONSTANT: *txt = "CONSTANT"; break;
-		case STRING_LITERAL: *txt = "STRING_LITERAL"; break;
-		case SIZEOF: *txt = "SIZEOF"; break;
+		case IDENT_TOK: *txt = "IDENTIFIER"; break;
+		case CONST_TOK: *txt = "CONSTANT"; break;
+		case STRLIT_TOK: *txt = "STRING_LITERAL"; break;
+		case SIZEOF_TOK: *txt = "SIZEOF"; break;
 		case PTR_OP: *txt = "PTR_OP"; break;
 		case INC_OP: *txt = "INC_OP"; break;
 		case DEC_OP: *txt = "DEC_OP"; break;

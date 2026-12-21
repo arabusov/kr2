@@ -103,17 +103,17 @@ void add_rules_for(short g_sym, int n_rules, ...)
 void init_rules(void)
 {
 	add_rules_for(G_PRIMARY_E, 4,
-			1, IDENTIFIER,
-			1, CONSTANT,
-			1, STRING_LITERAL,
+			1, IDENT_TOK,
+			1, CONST_TOK,
+			1, STRLIT_TOK,
 			3, LPAR, G_E, RPAR);
 	add_rules_for(G_POSTFIX_E, 8,
 			1, G_PRIMARY_E,	
 			4, G_POSTFIX_E, LSQ, G_E, RSQ,
 			3, G_POSTFIX_E, LPAR, RPAR,
 			4, G_POSTFIX_E, LPAR, G_ARG_E_L, RPAR,
-			3, G_POSTFIX_E, DOT, IDENTIFIER,
-			3, G_POSTFIX_E, PTR_OP, IDENTIFIER,
+			3, G_POSTFIX_E, DOT, IDENT_TOK,
+			3, G_POSTFIX_E, PTR_OP, IDENT_TOK,
 			2, G_POSTFIX_E, INC_OP,
 			2, G_POSTFIX_E, DEC_OP);
 	add_rules_for(G_ARG_E_L, 2,
@@ -124,8 +124,8 @@ void init_rules(void)
 			2, INC_OP, G_UNARY_E,
 			2, DEC_OP, G_UNARY_E,
 			2, G_UNARY_OP, G_CAST_E,
-			2, SIZEOF, G_UNARY_E,
-			4, SIZEOF, LPAR, G_TYPE_NAME, RPAR);
+			2, SIZEOF_TOK, G_UNARY_E,
+			4, SIZEOF_TOK, LPAR, G_TYPE_NAME, RPAR);
 	add_rules_for(G_UNARY_OP, 6,
 			1, AMP,
 			1, AST,
@@ -233,9 +233,9 @@ void init_rules(void)
 			1, G_ENUM_SPEC,
 			1, TYPE_NAME);
 	add_rules_for(G_STR_OR_UNION_SPEC, 3,
-			5, G_STR_OR_UNION, IDENTIFIER, LBR, G_STR_DECLARATION_L, RBR,
+			5, G_STR_OR_UNION, IDENT_TOK, LBR, G_STR_DECLARATION_L, RBR,
 			4, G_STR_OR_UNION, LBR, G_STR_DECLARATION_L, RBR,
-			2, G_STR_OR_UNION, IDENTIFIER);
+			2, G_STR_OR_UNION, IDENT_TOK);
 	add_rules_for(G_STR_OR_UNION, 2,
 			1, STRUCT,
 			1, UNION);
@@ -258,14 +258,14 @@ void init_rules(void)
 			3, G_DECLARATOR, COL, G_C_E);
         add_rules_for(G_ENUM_SPEC, 3,
                         4, ENUM, LBR, G_ENUM_L, RBR,
-                        5, ENUM, IDENTIFIER, LBR, G_ENUM_L, RBR,
-                        2, ENUM, IDENTIFIER);
+                        5, ENUM, IDENT_TOK, LBR, G_ENUM_L, RBR,
+                        2, ENUM, IDENT_TOK);
 	add_rules_for(G_ENUM_L, 2,
 			1, G_ENUM,
 			3, G_ENUM_L, COMMA, G_ENUM);
 	add_rules_for(G_ENUM, 2,
-			1, IDENTIFIER,
-			3, IDENTIFIER, EQS, G_C_E);
+			1, IDENT_TOK,
+			3, IDENT_TOK, EQS, G_C_E);
 	add_rules_for(G_TYPE_QUAL, 2,
 			1, CONST,
 			1, VOLATILE);
@@ -273,7 +273,7 @@ void init_rules(void)
 			2, G_PTR, G_DIRECT_DECLARATOR,
 			1, G_DIRECT_DECLARATOR);
 	add_rules_for(G_DIRECT_DECLARATOR, 7,
-			1, IDENTIFIER,
+			1, IDENT_TOK,
 			3, LPAR, G_DECLARATOR, RPAR,
 			4, G_DIRECT_DECLARATOR, LSQ, G_C_E, RSQ,
 			3, G_DIRECT_DECLARATOR, LSQ, RSQ,
@@ -300,8 +300,8 @@ void init_rules(void)
 			2, G_DECLARATION_SPEC, G_ABSTRACT_DECLARATOR,
 			1, G_DECLARATION_SPEC);
 	add_rules_for(G_IDENT_L, 2,
-			1, IDENTIFIER,
-			3, G_IDENT_L, COMMA, IDENTIFIER);
+			1, IDENT_TOK,
+			3, G_IDENT_L, COMMA, IDENT_TOK);
 	add_rules_for(G_TYPE_NAME, 2,
 			1, G_SPEC_QUAL_L,
 			2, G_SPEC_QUAL_L, G_ABSTRACT_DECLARATOR);
@@ -334,7 +334,7 @@ void init_rules(void)
                         1, G_ITER_STATEMENT,
                         1, G_JMP_STATEMENT);
         add_rules_for(G_LAB_STATEMENT, 3,
-                        3, IDENTIFIER, COL, G_STATEMENT,
+                        3, IDENT_TOK, COL, G_STATEMENT,
                         4, CASE, G_C_E, COL, G_STATEMENT,
                         3, DEFAULT, COL, G_STATEMENT);
         add_rules_for(G_COMPOUND_STATEMENT, 4,
@@ -361,7 +361,7 @@ void init_rules(void)
                         6, FOR, LPAR, G_E_STATEMENT, G_E_STATEMENT, RPAR, G_STATEMENT,
                         7, FOR, LPAR, G_E_STATEMENT, G_E_STATEMENT, G_E, RPAR, G_STATEMENT);
         add_rules_for(G_JMP_STATEMENT, 5,
-                        3, GOTO, IDENTIFIER, SC,
+                        3, GOTO, IDENT_TOK, SC,
                         2, CONTINUE, SC,
                         2, BREAK, SC,
                         2, RETURN, SC,

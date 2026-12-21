@@ -1,4 +1,4 @@
-CC=clang -ansi -pedantic -Wall -Wextra -Wfatal-errors -I../ -g -ggdb
+CC=cc -ansi -pedantic -Wall -Wextra -Wfatal-errors -I../ -g -ggdb
 TESTS_EXE=print_grammar call_error
 
 .PHONY: grammar test error
