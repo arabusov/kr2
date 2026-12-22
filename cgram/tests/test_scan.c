@@ -5,9 +5,11 @@
 #include <sys/types.h>
 #include <unistd.h>
 
+#include "alloc.h"
 #include "tok.h"
 #include "bool.h"
 #include "types.h"
+#include "table.h"
 #include "scan.h"
 #include "utils.h"
 
@@ -371,6 +373,8 @@ int run_lexer()
 		}
 		i++;
 	} while ((EOF_TOK != tok.type) && (NULL_TOK != tok.type));
+	print_tab_diag();
+	print_alloc_diag();
 	return TRUE;
 }
 
