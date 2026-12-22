@@ -364,15 +364,14 @@ int run_lexer()
 	int i = 0;
 	do {
 		next(&tok);
-		print_token(&tok);
 		if (tok.type != etypes[i]) {
 			fprintf(stderr, "wrong tok at %d pos\n", i);
 			print_token(&tok);
-			return 0;
+			return FALSE;
 		}
 		i++;
 	} while ((EOF_TOK != tok.type) && (NULL_TOK != tok.type));
-	return 1;
+	return TRUE;
 }
 
 int test_lexer()
@@ -388,6 +387,6 @@ int main(void)
 	n_succ += TEST(test_chrconst);
 	n_succ += TEST(test_keyw);
 	n_succ += TEST(test_lexer);
-	printf("Total scan test stat: [%d/%d]\n", n_succ, n_tests);
+	printf("Total scan test stat: passed %d/%d\n", n_succ, n_tests);
 	return 0;
 }
