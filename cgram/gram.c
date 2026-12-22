@@ -78,9 +78,9 @@ void add_rules_for(short g_sym, int n_rules, ...)
 }
 
 /*
- * Initialize rules
+ * Initialize production rules
  *
- * It fill the table with the ANSI C grammar, see test/shared/ansi.y for
+ * It fills the table with the ANSI C grammar, see tests/shared/ansi.y for
  * reference.
  */
 void init_rules(void)
