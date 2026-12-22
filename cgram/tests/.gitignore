@@ -1,2 +1,3 @@
 print_grammar
 call_error
+test_scan
